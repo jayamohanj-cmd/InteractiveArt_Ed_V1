@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Circle Pull - Image Distortion Tool</title>
+  <script src="https://cdn.jsdelivr.net/npm/gifshot@0.4.5/dist/gifshot.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+      background-color: #111827;
+      color: #ffffff;
+      line-height: 1.5;
+    }
+    
+    .container {
+      min-height: 100vh;
+      padding: 2rem;
+    }
+    
+    .content {
+      max-width: 72rem;
+      margin: 0 auto;
+    }
+    
+    h1 {
+      font-size: 2.25rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+    }
+    
+    .lesson-info {
+      color: #d1d5db;
+      font-size: 0.875rem;
+      max-width: 48rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .lesson-info p {
+      margin-bottom: 0.25rem;
+    }
+    
+    .lesson-info strong {
+      font-weight: 600;
+    }
+    
+    .controls {
+      margin-bottom: 1.5rem;
+    }
+    
+    .button-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    
+    button, .file-button {
+      padding: 0.5rem 1rem;
+      font-size: 0.875rem;
+      border: none;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      font-family: inherit;
+      color: white;
+    }
+    
+    .btn-blue {
+      background-color: #2563eb;
+    }
+    
+    .btn-blue:hover {
+      background-color: #1d4ed8;
+    }
+    
+    .btn-purple {
+      background-color: #9333ea;
+    }
+    
+    .btn-purple:hover {
+      background-color: #7e22ce;
+    }
+    
+    .btn-green {
+      background-color: #16a34a;
+    }
+    
+    .btn-green:hover {
+      background-color: #15803d;
+    }
+    
+    .btn-orange {
+      background-color: #ea580c;
+    }
+    
+    .btn-orange:hover {
+      background-color: #c2410c;
+    }
+    
+    .btn-gray {
+      background-color: #374151;
+    }
+    
+    .btn-gray:hover {
+      background-color: #4b5563;
+    }
+    
+    .btn-cyan {
+      background-color: #0891b2;
+    }
+    
+    .btn-cyan:hover {
+      background-color: #0e7490;
+    }
+    
+    .btn-pink {
+      background-color: #db2777;
+    }
+    
+    .btn-pink:hover {
+      background-color: #be185d;
+    }
+    
+    .btn-disabled {
+      background-color: #4b5563;
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+    
+    .file-button {
+      display: inline-block;
+    }
+    
+    .file-button input {
+      display: none;
+    }
+    
+    .panel {
+      background-color: #1f2937;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    
+    .panel h3 {
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      font-size: 1rem;
+    }
+    
+    .mode-buttons {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    
+    .mode-buttons button {
+      text-transform: capitalize;
+    }
+    
+    .slider-row {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    .slider-group label {
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    
+    .slider-group input[type="range"] {
+      width: 8rem;
+    }
+    
+    .slider-group span {
+      font-size: 0.875rem;
+      color: #9ca3af;
+      width: 3rem;
+    }
+    
+    .canvas-container {
+      background-color: #1f2937;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      display: inline-block;
+    }
+    
+    canvas {
+      cursor: crosshair;
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    
+    .tips {
+      margin-top: 1.5rem;
+      background-color: #1f2937;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      color: #d1d5db;
+    }
+    
+    .tips strong {
+      font-weight: 600;
+    }
+    
+    .gif-status {
+      margin-top: 0.5rem;
+      padding: 0.75rem;
+      background-color: #1f2937;
+      border-radius: 0.375rem;
+      font-size: 0.875rem;
+      color: #10b981;
+      display: none;
+    }
+    
+    .gif-status.error {
+      color: #ef4444;
+    }
+    
+    .gif-controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    .gif-controls input[type="number"] {
+      width: 4rem;
+      padding: 0.5rem;
+      background-color: #374151;
+      border: 1px solid #4b5563;
+      border-radius: 0.375rem;
+      color: white;
+      font-size: 0.875rem;
+    }
+    
+    .gif-controls label {
+      font-size: 0.875rem;
+      color: #d1d5db;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="content">
+      <div style="margin-bottom: 1.5rem">
+        <h1>Circle Pull</h1>
+        <div class="lesson-info">
+          <p><strong>Goal:</strong> Explore image distortion through interactive force-based manipulation</p>
+          <p><strong>What it does:</strong> Divides an image into a grid of hand-drawn circles that respond to mouse interactions with different force modes</p>
+          <p><strong>Under the hood:</strong> Canvas API for pixel sampling, grid decomposition for spatial organization, distance-based physics for interaction, and requestAnimationFrame for optimized rendering</p>
+        </div>
+      </div>
+      
+      <div class="controls">
+        <div class="button-row">
+          <button id="resetBtn" class="btn-blue">Reset Position</button>
+          <button id="springBackBtn" class="btn-purple">Spring Back</button>
+          <label class="file-button btn-green">
+            Upload Image
+            <input type="file" id="fileInput" accept="image/*">
+          </label>
+          <button id="trailsBtn" class="btn-gray">Trails: OFF</button>
+        </div>
+        
+        <div class="panel">
+          <h3>Interaction Mode</h3>
+          <div class="mode-buttons">
+            <button class="mode-btn btn-cyan" data-mode="pull">pull</button>
+            <button class="mode-btn btn-gray" data-mode="push">push</button>
+            <button class="mode-btn btn-gray" data-mode="scatter">scatter</button>
+            <button class="mode-btn btn-gray" data-mode="freeze">freeze</button>
+          </div>
+        </div>
+        
+        <div class="panel">
+          <h3>Animation Mode</h3>
+          <div class="mode-buttons">
+            <button class="anim-btn btn-cyan" data-anim="none">none</button>
+            <button class="anim-btn btn-gray" data-anim="wave">wave</button>
+            <button class="anim-btn btn-gray" data-anim="drift">drift</button>
+            <button class="anim-btn btn-gray" data-anim="pulse">pulse</button>
+            <button class="anim-btn btn-gray" data-anim="chaos">chaos</button>
+          </div>
+        </div>
+        
+        <div class="panel">
+          <h3>Export GIF Animation</h3>
+          <div class="gif-controls">
+            <label>Duration (seconds):</label>
+            <input type="number" id="gifDuration" min="1" max="5" value="2">
+            <label>FPS:</label>
+            <input type="number" id="gifFps" min="10" max="20" value="15">
+            <button id="exportGifBtn" class="btn-pink">📹 Record GIF</button>
+          </div>
+          <div id="gifStatus" class="gif-status"></div>
+          <p style="font-size: 0.75rem; color: #9ca3af; margin-top: 0.5rem;">
+            💡 Best results: 2-3 seconds at 15 FPS. Processing takes a few seconds.
+          </p>
+        </div>
+        
+        <div class="panel slider-row">
+          <div class="slider-group">
+            <label>Grid:</label>
+            <input type="range" id="gridSlider" min="10" max="50" value="20">
+            <span id="gridValue">20px</span>
+          </div>
+          
+          <div class="slider-group">
+            <label>Dot Size:</label>
+            <input type="range" id="dotSlider" min="0.3" max="2.0" step="0.1" value="1.0">
+            <span id="dotValue">1.0x</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="canvas-container">
+        <canvas id="canvas"></canvas>
+      </div>
+      
+      <div class="tips">
+        <strong>Tips:</strong> Try Pull mode for liquid distortion • Push mode to repel circles • Scatter for explosive randomness • Freeze to lock position • Enable Trails for motion painting effects • Combine animations with manual interaction for wild effects!
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // App state
+    let spheres = [];
+    let imageData = null;
+    let currentImage = null;
+    let isDragging = false;
+    let interactionMode = 'pull';
+    let gridSize = 20;
+    let dotScale = 1.0;
+    let showTrails = false;
+    let needsRedraw = true;
+    let animationMode = 'none';
+    let isRecordingGif = false;
+    let recordedFrames = [];
+    let captureInterval = null;
+
+    // DOM elements
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const resetBtn = document.getElementById('resetBtn');
+    const springBackBtn = document.getElementById('springBackBtn');
+    const fileInput = document.getElementById('fileInput');
+    const trailsBtn = document.getElementById('trailsBtn');
+    const modeBtns = document.querySelectorAll('.mode-btn');
+    const animBtns = document.querySelectorAll('.anim-btn');
+    const gridSlider = document.getElementById('gridSlider');
+    const dotSlider = document.getElementById('dotSlider');
+    const gridValue = document.getElementById('gridValue');
+    const dotValue = document.getElementById('dotValue');
+    const exportGifBtn = document.getElementById('exportGifBtn');
+    const gifStatus = document.getElementById('gifStatus');
+    const gifDuration = document.getElementById('gifDuration');
+    const gifFps = document.getElementById('gifFps');
+
+    // Load default image
+    function loadDefaultImage() {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop";
+      img.onload = () => {
+        currentImage = img;
+        initializeSpheres(img);
+      };
+    }
+
+    // Initialize spheres grid
+    function initializeSpheres(img) {
+      let targetWidth = img.width;
+      let targetHeight = img.height;
+      const maxDimension = 800;
+      
+      if (img.width > maxDimension || img.height > maxDimension) {
+        const scale = maxDimension / Math.max(img.width, img.height);
+        targetWidth = Math.floor(img.width * scale);
+        targetHeight = Math.floor(img.height * scale);
+      }
+      
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      
+      ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+      imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      
+      spheres = [];
+      const cols = Math.floor(canvas.width / gridSize);
+      const rows = Math.floor(canvas.height / gridSize);
+      
+      const maxSpheres = 2000;
+      const totalSpheres = cols * rows;
+      
+      if (totalSpheres > maxSpheres) {
+        showGifStatus(`⚠ Too many circles (${totalSpheres}). Increase grid size or use smaller image.`, true);
+      }
+      
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          spheres.push({
+            x: x * gridSize + gridSize / 2,
+            y: y * gridSize + gridSize / 2,
+            originalX: x * gridSize + gridSize / 2,
+            originalY: y * gridSize + gridSize / 2,
+            radius: gridSize / 2,
+            offsetX: 0,
+            offsetY: 0
+          });
+        }
+      }
+      
+      needsRedraw = true;
+    }
+
+    // Draw a single circle
+    function drawCircle(sphere) {
+      const { x, y, radius, originalX, originalY } = sphere;
+      const scaledRadius = radius * dotScale;
+      
+      const sampleX = Math.floor(Math.max(0, Math.min(originalX, imageData.width - 1)));
+      const sampleY = Math.floor(Math.max(0, Math.min(originalY, imageData.height - 1)));
+      const pixelIndex = (sampleY * imageData.width + sampleX) * 4;
+      
+      const r = imageData.data[pixelIndex];
+      const g = imageData.data[pixelIndex + 1];
+      const b = imageData.data[pixelIndex + 2];
+      
+      ctx.strokeStyle = `rgb(${r}, ${g}, ${b})`;
+      ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.8)`;
+      ctx.lineWidth = 2;
+      
+      ctx.beginPath();
+      const segments = 8;
+      const wobble = 1.5;
+      
+      for (let i = 0; i <= segments; i++) {
+        const angle = (i / segments) * Math.PI * 2;
+        const seedX = Math.sin(originalX * 0.1 + i) * wobble;
+        const seedY = Math.cos(originalY * 0.1 + i) * wobble;
+        
+        const px = x + Math.cos(angle) * (scaledRadius + seedX);
+        const py = y + Math.sin(angle) * (scaledRadius + seedY);
+        
+        if (i === 0) {
+          ctx.moveTo(px, py);
+        } else {
+          ctx.lineTo(px, py);
+        }
+      }
+      
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Draw entire canvas
+    function drawCanvas() {
+      if (!imageData) return;
+      
+      if (!showTrails) {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      } else {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      
+      spheres.forEach(sphere => drawCircle(sphere));
+    }
+
+    // Animation loop
+    let animationTime = 0;
+    function animate() {
+      animationTime += 0.016;
+      
+      if (animationMode !== 'none') {
+        applyAnimation();
+        needsRedraw = true;
+      }
+      
+      if (needsRedraw) {
+        drawCanvas();
+        needsRedraw = false;
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // Apply animation to circles
+    function applyAnimation() {
+      spheres = spheres.map((sphere, index) => {
+        let newOffsetX = sphere.offsetX;
+        let newOffsetY = sphere.offsetY;
+        
+        switch(animationMode) {
+          case 'wave':
+            newOffsetX = Math.sin(animationTime * 2 + sphere.originalX * 0.02) * 15;
+            newOffsetY = Math.cos(animationTime * 2 + sphere.originalY * 0.02) * 15;
+            break;
+            
+          case 'drift':
+            newOffsetX = Math.sin(animationTime * 0.5 + sphere.originalX * 0.01) * 20;
+            newOffsetY = Math.cos(animationTime * 0.7 + sphere.originalY * 0.01) * 20;
+            break;
+            
+          case 'pulse':
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const dx = sphere.originalX - centerX;
+            const dy = sphere.originalY - centerY;
+            const pulse = Math.sin(animationTime * 3) * 0.3;
+            newOffsetX = dx * pulse;
+            newOffsetY = dy * pulse;
+            break;
+            
+          case 'chaos':
+            const seed = sphere.originalX + sphere.originalY;
+            newOffsetX = Math.sin(animationTime * 2 + seed * 0.1) * Math.cos(animationTime * 1.3 + seed * 0.05) * 25;
+            newOffsetY = Math.cos(animationTime * 1.7 + seed * 0.08) * Math.sin(animationTime * 2.2 + seed * 0.06) * 25;
+            break;
+        }
+        
+        return {
+          ...sphere,
+          x: sphere.originalX + newOffsetX,
+          y: sphere.originalY + newOffsetY,
+          offsetX: newOffsetX,
+          offsetY: newOffsetY
+        };
+      });
+    }
+
+    // Handle mouse interaction
+    function handleInteraction(mouseX, mouseY) {
+      const influence = gridSize * 3;
+      
+      spheres = spheres.map(sphere => {
+        const dx = mouseX - sphere.x;
+        const dy = mouseY - sphere.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        
+        if (distance < influence && distance > 0) {
+          const force = (1 - distance / influence);
+          let newOffsetX = sphere.offsetX;
+          let newOffsetY = sphere.offsetY;
+          
+          switch(interactionMode) {
+            case 'pull':
+              newOffsetX += dx * force * 0.3;
+              newOffsetY += dy * force * 0.3;
+              break;
+            case 'push':
+              newOffsetX -= dx * force * 0.4;
+              newOffsetY -= dy * force * 0.4;
+              break;
+            case 'scatter':
+              const angle = Math.random() * Math.PI * 2;
+              newOffsetX += Math.cos(angle) * force * 10;
+              newOffsetY += Math.sin(angle) * force * 10;
+              break;
+            case 'freeze':
+              return sphere;
+          }
+          
+          return {
+            ...sphere,
+            x: sphere.originalX + newOffsetX,
+            y: sphere.originalY + newOffsetY,
+            offsetX: newOffsetX,
+            offsetY: newOffsetY
+          };
+        }
+        return sphere;
+      });
+      
+      needsRedraw = true;
+    }
+
+    // GIF Recording Functions
+    function startGifRecording() {
+      const duration = parseFloat(gifDuration.value);
+      const fps = parseInt(gifFps.value);
+      const totalFrames = Math.floor(duration * fps);
+      const interval = 1000 / fps;
+      
+      const totalPixels = canvas.width * canvas.height;
+      if (totalPixels > 640000) {
+        showGifStatus('⚠ Canvas too large! Reduce image size or increase grid size.', true);
+        return;
+      }
+      
+      recordedFrames = [];
+      isRecordingGif = true;
+      exportGifBtn.textContent = 'Recording...';
+      exportGifBtn.className = 'btn-disabled';
+      exportGifBtn.disabled = true;
+      showGifStatus(`Capturing frames: 0/${totalFrames}`, false);
+      
+      let frameCount = 0;
+      
+      captureInterval = setInterval(() => {
+        if (frameCount >= totalFrames) {
+          clearInterval(captureInterval);
+          processGif();
+          return;
+        }
+        
+        recordedFrames.push(canvas.toDataURL('image/png'));
+        frameCount++;
+        showGifStatus(`Capturing frames: ${frameCount}/${totalFrames}`, false);
+      }, interval);
+    }
+    
+    function processGif() {
+      showGifStatus('Creating GIF... This may take a moment...', false);
+      exportGifBtn.textContent = 'Processing...';
+      
+      const fps = parseInt(gifFps.value);
+      
+      gifshot.createGIF({
+        images: recordedFrames,
+        gifWidth: canvas.width,
+        gifHeight: canvas.height,
+        interval: 1 / fps,
+        numFrames: recordedFrames.length,
+        frameDuration: 1,
+        sampleInterval: 10,
+        numWorkers: 2
+      }, function(obj) {
+        if (!obj.error) {
+          const a = document.createElement('a');
+          a.href = obj.image;
+          a.download = `circle-pull-${Date.now()}.gif`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          
+          showGifStatus(`✓ GIF saved! (${recordedFrames.length} frames)`, false);
+        } else {
+          showGifStatus('⚠ Error creating GIF. Try fewer frames or smaller canvas.', true);
+          console.error('GIF error:', obj.error);
+        }
+        
+        isRecordingGif = false;
+        recordedFrames = [];
+        exportGifBtn.textContent = '📹 Record GIF';
+        exportGifBtn.className = 'btn-pink';
+        exportGifBtn.disabled = false;
+      });
+    }
+    
+    function showGifStatus(message, isError = false) {
+      gifStatus.textContent = message;
+      gifStatus.style.display = 'block';
+      gifStatus.className = isError ? 'gif-status error' : 'gif-status';
+    }
+
+    function handleFileUpload(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            currentImage = img;
+            initializeSpheres(img);
+          };
+          img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    // Event listeners
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const mouseY = (e.clientY - rect.top) * (canvas.height / rect.height);
+      handleInteraction(mouseX, mouseY);
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const mouseY = (e.clientY - rect.top) * (canvas.height / rect.height);
+      handleInteraction(mouseX, mouseY);
+    });
+
+    canvas.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      isDragging = false;
+    });
+
+    resetBtn.addEventListener('click', () => {
+      if (currentImage) initializeSpheres(currentImage);
+    });
+
+    springBackBtn.addEventListener('click', () => {
+      spheres = spheres.map(sphere => ({
+        ...sphere,
+        x: sphere.originalX,
+        y: sphere.originalY,
+        offsetX: 0,
+        offsetY: 0
+      }));
+      needsRedraw = true;
+    });
+
+    trailsBtn.addEventListener('click', () => {
+      showTrails = !showTrails;
+      trailsBtn.textContent = showTrails ? 'Trails: ON' : 'Trails: OFF';
+      trailsBtn.className = showTrails ? 'btn-orange' : 'btn-gray';
+      needsRedraw = true;
+    });
+
+    modeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        modeBtns.forEach(b => b.className = 'mode-btn btn-gray');
+        btn.className = 'mode-btn btn-cyan';
+        interactionMode = btn.dataset.mode;
+      });
+    });
+
+    animBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        animBtns.forEach(b => b.className = 'anim-btn btn-gray');
+        btn.className = 'anim-btn btn-cyan';
+        animationMode = btn.dataset.anim;
+        needsRedraw = true;
+      });
+    });
+
+    exportGifBtn.addEventListener('click', () => {
+      if (isRecordingGif) return;
+      
+      if (animationMode === 'none') {
+        showGifStatus('⚠ Please select an animation mode first!', true);
+        return;
+      }
+      
+      startGifRecording();
+    });
+
+    gridSlider.addEventListener('input', (e) => {
+      gridSize = Number(e.target.value);
+      gridValue.textContent = gridSize + 'px';
+      if (currentImage) initializeSpheres(currentImage);
+    });
+
+    dotSlider.addEventListener('input', (e) => {
+      dotScale = Number(e.target.value);
+      dotValue.textContent = dotScale.toFixed(1) + 'x';
+      needsRedraw = true;
+    });
+
+    fileInput.addEventListener('change', handleFileUpload);
+
+    // Start the app
+    loadDefaultImage();
+    animate();
+  </script>
+</body>
+</html>
